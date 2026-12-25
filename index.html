@@ -1,652 +1,381 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Badminton Cut &amp; Night-Shift Cheat Sheet</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            slatebg: '#0b1120',
-            cardbg: '#111c33',
-            cardborder: '#1e293b',
-          },
-        },
-      },
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b1120;
-      color: #f8fafc;
-      overflow-x: hidden;
-    }
-    .meal-checkbox:checked {
-      background-color: #22c55e;
-      border-color: #22c55e;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>Badminton Cut & Night-Shift App</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #162033;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+    --warn: #f59e0b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px 16px 40px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { margin-bottom: 16px; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+  /* Mode Toggle */
+  .toggle-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--card2);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin: 16px 0;
+  }
+  .toggle-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s ease;
+  }
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+  }
+  .toggle-btn.active.rest {
+    background: var(--accent2);
+    color: #0f172a;
+  }
+
+  /* Summary Cards */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .stat-val { font-size: 1.25rem; font-weight: 700; color: var(--accent2); margin-top: 2px; }
+  .stat-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0 8px;
+  }
+  .section-title h2 { font-size: 1rem; margin: 0; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  /* Meal Checklists */
+  .meal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .meal-card.done { opacity: 0.58; border-color: var(--accent2); }
+  .meal-card input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--accent2);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .meal-body { flex: 1; }
+  .meal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .meal-name { font-weight: 700; font-size: 0.98rem; }
+  .meal-time { font-size: 0.8rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .meal-desc { font-size: 0.9rem; margin-top: 4px; color: var(--text); }
+  .meal-macro { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* 7-Day Training Selector */
+  .days-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .day-chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .day-chip.active {
+    background: var(--warn);
+    color: #0f172a;
+    border-color: var(--warn);
+  }
+  .train-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .train-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.15);
+    color: var(--accent);
+  }
+  .pill.ok { background: rgba(34,197,94,0.15); color: var(--accent2); }
+  .pill.warn { background: rgba(245,158,11,0.18); color: var(--warn); }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.86rem;
+  }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--card2); color: var(--accent); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+
+  .note {
+    margin-top: 14px;
+    background: rgba(245,158,11,0.1);
+    border-left: 4px solid var(--warn);
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #fde68a;
+    font-size: 0.85rem;
+  }
+</style>
 </head>
-<body class="min-h-screen bg-slatebg text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
-  <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-    <!-- Header -->
-    <header class="mb-6 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-cardbg to-slate-900 p-5 shadow-lg">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div class="mb-1.5 inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
-            <span>9:00 PM Night Shift</span>
-            <span class="text-slate-500">&bull;</span>
-            <span>5-Staple Cut</span>
-          </div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Badminton Cut &amp; Night-Shift Cheat Sheet
-          </h1>
-          <p class="mt-1 text-sm text-slate-400">
-            Mobile-ready tracker for meals, egg cap, weighing rules, and 7-day revolving court load.
-          </p>
-        </div>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Badminton Cut &amp; Night-Shift</h1>
+    <p class="sub">4-Meal Plan &bull; 9:00 PM Shift &bull; 7-Day Revolving Schedule</p>
+  </header>
 
-        <!-- Reset Button -->
-        <div class="flex items-center gap-2 self-start sm:self-center">
-          <button
-            id="reset-checks-btn"
-            type="button"
-            class="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 active:scale-[0.99]"
-          >
-            Reset Meal Ticks
-          </button>
-        </div>
-      </div>
-
-      <!-- Mode Toggle -->
-      <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <button
-          id="mode-high-btn"
-          type="button"
-          aria-pressed="true"
-          class="flex flex-col items-start rounded-xl border p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-sky-400"
-        >
-          <div class="flex w-full items-center justify-between">
-            <span class="text-sm font-bold text-white">High-Output Days</span>
-            <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-              Match &bull; V-Shape &bull; Armor
-            </span>
-          </div>
-          <span class="mt-1 text-xs text-slate-300">
-            ~1,611 kcal &bull; 79.6g P &bull; 227.2g C &bull; 42.0g F
-          </span>
-        </button>
-
-        <button
-          id="mode-rest-btn"
-          type="button"
-          aria-pressed="false"
-          class="flex flex-col items-start rounded-xl border p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-sky-400"
-        >
-          <div class="flex w-full items-center justify-between">
-            <span class="text-sm font-bold text-white">Recovery / Rest Days</span>
-            <span class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-              Active Rec &bull; Total Rest
-            </span>
-          </div>
-          <span class="mt-1 text-xs text-slate-300">
-            ~1,382 kcal &bull; 75.2g P &bull; 175.9g C &bull; 41.3g F
-          </span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Summary KPI Cards -->
-    <section aria-label="Daily targets" class="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-      <div class="rounded-2xl border border-slate-800 bg-cardbg p-4">
-        <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">Active Macro Target</div>
-        <div id="kpi-kcal" class="mt-1 text-2xl font-extrabold text-emerald-400">~1,611 kcal</div>
-        <div id="kpi-macros" class="mt-1 text-xs font-medium text-slate-300">79.6g P &bull; 227.2g C &bull; 42.0g F</div>
-      </div>
-
-      <div class="rounded-2xl border border-slate-800 bg-cardbg p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Daily Egg Cap</span>
-          <span class="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">SAFE CAP</span>
-        </div>
-        <div class="mt-1 text-2xl font-extrabold text-white">4 Whole + 4 Whites</div>
-        <div class="mt-1 text-xs text-slate-400">Keeps saturated fat lower than 8 whole eggs</div>
-      </div>
-
-      <div class="rounded-2xl border border-slate-800 bg-cardbg p-4">
-        <div class="text-xs font-semibold uppercase tracking-wider text-purple-400">Meals Completed</div>
-        <div id="kpi-progress" class="mt-1 text-2xl font-extrabold text-white">0 / 4</div>
-        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-          <div id="progress-bar" class="h-full w-0 rounded-full bg-emerald-400 transition-all duration-300"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Rest-Day Quick Note Banner -->
-    <aside
-      role="note"
-      class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"
-    >
-      <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-xs font-bold text-amber-300">
-        !
-      </span>
-      <div>
-        <span class="font-bold text-amber-200">Rest-Day Energy Check:</span>
-        Recovery/Rest days (~1,382 kcal) can feel tight on a night shift. Add a small cooked-rice or lean protein top-up (canned tuna, tofu, whey) if energy, focus, or lifts dip.
-      </div>
-    </aside>
-
-    <!-- 4-Meal Shift Schedule -->
-    <section aria-labelledby="meals-heading" class="mb-6">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="meals-heading" class="text-lg font-bold text-white">4-Meal Shift Schedule</h2>
-        <span id="active-mode-badge" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-          High-Output Portions Active
-        </span>
-      </div>
-
-      <div id="meal-list" class="space-y-3">
-        <!-- Populated via JS for dynamic mode updates + LocalStorage checkboxes -->
-      </div>
-    </section>
-
-    <!-- 7-Day Revolving Training Schedule -->
-    <section aria-labelledby="training-heading" class="mb-6">
-      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 id="training-heading" class="text-lg font-bold text-white">7-Day Revolving Training</h2>
-          <p class="text-xs text-slate-400">Tap any offset to highlight your active day and sync meal mode.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <label for="offset-select" class="text-xs font-medium text-slate-400">Active Offset:</label>
-          <select
-            id="offset-select"
-            class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white focus:border-sky-400 focus:outline-none"
-          >
-            <option value="0">Offset 0 — Match Day</option>
-            <option value="1">Offset 1 — Light Shadow / Rest</option>
-            <option value="2">Offset 2 — Armor &amp; Upper Body</option>
-            <option value="3">Offset 3 — Stamina V-Shape</option>
-            <option value="4">Offset 4 — Active Recovery</option>
-            <option value="5">Offset 5 — Speed V-Shape</option>
-            <option value="6">Offset 6 — Total Rest</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="training-list" class="grid grid-cols-1 gap-2.5">
-        <!-- Populated via JS -->
-      </div>
-    </section>
-
-    <!-- Weighing Rules Reference -->
-    <section aria-labelledby="weighing-heading" class="mb-6">
-      <h2 id="weighing-heading" class="mb-3 text-lg font-bold text-white">Weighing Rules</h2>
-      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-cardbg">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-800 bg-slate-900/90 text-xs uppercase tracking-wider text-sky-300">
-              <tr>
-                <th class="px-4 py-3 font-semibold">Staple</th>
-                <th class="px-4 py-3 font-semibold">How to Weigh</th>
-                <th class="px-4 py-3 font-semibold">Quick Conversion</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800/80 text-slate-200">
-              <tr>
-                <td class="px-4 py-3 font-semibold text-white">Oats</td>
-                <td class="px-4 py-3"><span class="rounded-md bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">Dry / Uncooked</span></td>
-                <td class="px-4 py-3 text-slate-300">60g dry &asymp; 180–240g cooked</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-semibold text-white">Rice</td>
-                <td class="px-4 py-3"><span class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">Cooked</span></td>
-                <td class="px-4 py-3 text-slate-300">150g cooked &asymp; 50g raw; 225g &asymp; 75g raw</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-semibold text-white">Banana</td>
-                <td class="px-4 py-3"><span class="rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">Peeled</span></td>
-                <td class="px-4 py-3 text-slate-300">110–150g edible (medium)</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-semibold text-white">Eggs</td>
-                <td class="px-4 py-3"><span class="rounded-md bg-purple-500/15 px-2 py-0.5 text-xs font-semibold text-purple-300">Count / Edible</span></td>
-                <td class="px-4 py-3 text-slate-300">1 large whole &asymp; 50g; 1 white &asymp; 33g</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-semibold text-white">Milk</td>
-                <td class="px-4 py-3"><span class="rounded-md bg-slate-700 px-2 py-0.5 text-xs font-semibold text-slate-200">Liquid</span></td>
-                <td class="px-4 py-3 text-slate-300">250mL = 1 cup (whole milk)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <footer class="pb-6 text-center text-xs text-slate-500">
-      Saved automatically in your browser via LocalStorage &bull; Host anywhere as a single <code class="text-slate-400">index.html</code> file.
-    </footer>
+  <div class="toggle-bar">
+    <button id="btnHigh" class="toggle-btn active" onclick="setMode('high')">High-Output Day</button>
+    <button id="btnRest" class="toggle-btn" onclick="setMode('rest')">Rest / Recovery</button>
   </div>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = 'badminton_cut_shift_state_v1';
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label" id="modeLabel">High-Output Target</div>
+      <div class="stat-val" id="kcalVal">~1,611 kcal</div>
+      <div class="stat-sub" id="macroVal">79.6g P &bull; 227.2g C &bull; 42.0g F</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Daily Egg Cap</div>
+      <div class="stat-val" style="color:var(--accent)">4 Whole + 4 Whites</div>
+      <div class="stat-sub">Lower saturated fat</div>
+    </div>
+  </div>
 
-      const MODES = {
-        high: {
-          label: 'High-Output Days',
-          badge: 'High-Output Portions Active',
-          kcal: '~1,611 kcal',
-          macros: '79.6g P \u2022 227.2g C \u2022 42.0g F',
-          meals: [
-            {
-              id: 'meal-1',
-              title: 'Meal 1 \u2014 Pre-Shift Fuel',
-              time: '~5:30\u20136:30 PM',
-              portion: '60g dry oats + 250mL milk + 150g banana',
-              note: '2.5\u20133.5 hrs before 9:00 PM shift',
-            },
-            {
-              id: 'meal-2',
-              title: 'Meal 2 \u2014 Mid-Shift Anchor',
-              time: '~11:30 PM\u201312:30 AM',
-              portion: '2 whole eggs + 2 whites + 225g cooked rice',
-              note: 'Steady shift focus & amino acid delivery',
-            },
-            {
-              id: 'meal-3',
-              title: 'Meal 3 \u2014 Late-Shift / Post-Effort',
-              time: '~4:30\u20135:30 AM',
-              portion: '2 whole eggs + 2 whites + 225g cooked rice',
-              note: 'Glycogen & recovery anchor',
-            },
-            {
-              id: 'meal-4',
-              title: 'Meal 4 \u2014 Wind-Down',
-              time: '~7:00\u20137:30 AM',
-              portion: '250mL whole milk',
-              note: '~60\u201390 min before sleep',
-            },
-          ],
-        },
-        rest: {
-          label: 'Recovery / Rest Days',
-          badge: 'Recovery / Rest Portions Active',
-          kcal: '~1,382 kcal',
-          macros: '75.2g P \u2022 175.9g C \u2022 41.3g F',
-          meals: [
-            {
-              id: 'meal-1',
-              title: 'Meal 1 \u2014 Pre-Shift Fuel',
-              time: '~5:30\u20136:30 PM',
-              portion: '60g dry oats + 250mL milk + 110g banana',
-              note: 'Trimmed banana for lower-demand day',
-            },
-            {
-              id: 'meal-2',
-              title: 'Meal 2 \u2014 Mid-Shift Anchor',
-              time: '~11:30 PM\u201312:30 AM',
-              portion: '2 whole eggs + 2 whites + 150g cooked rice',
-              note: 'Reduced rice portion',
-            },
-            {
-              id: 'meal-3',
-              title: 'Meal 3 \u2014 Late-Shift / Post-Effort',
-              time: '~4:30\u20135:30 AM',
-              portion: '2 whole eggs + 2 whites + 150g cooked rice',
-              note: 'Reduced rice portion',
-            },
-            {
-              id: 'meal-4',
-              title: 'Meal 4 \u2014 Wind-Down',
-              time: '~7:00\u20137:30 AM',
-              portion: '250mL whole milk',
-              note: '~60\u201390 min before sleep',
-            },
-          ],
-        },
-      };
+  <div class="section-title">
+    <h2>Today's Meals</h2>
+    <button class="reset-btn" onclick="resetChecks()">Reset checks</button>
+  </div>
+  <div id="mealsContainer"></div>
 
-      const TRAINING = [
-        {
-          offset: 0,
-          name: 'Match Day',
-          recommendedMode: 'high',
-          slot: '~6:30\u20138:00 PM',
-          cue: 'Controlled pacing, HA-HU breathing between long rallies',
-          tone: 'emerald',
-        },
-        {
-          offset: 1,
-          name: 'Light Shadow / Rest',
-          recommendedMode: 'rest',
-          slot: 'Flexible',
-          cue: '~20 min smooth footwork, quiet landings, no jumps',
-          tone: 'sky',
-        },
-        {
-          offset: 2,
-          name: 'Armor & Upper Body',
-          recommendedMode: 'high',
-          slot: '~6:00\u20136:45 AM',
-          cue: '35\u201345 min, 3x8\u201310 compounds (rows, press, lunges, plank)',
-          tone: 'emerald',
-        },
-        {
-          offset: 3,
-          name: 'Stamina V-Shape',
-          recommendedMode: 'high',
-          slot: '~6:00\u20136:45 AM',
-          cue: '6 \u00d7 10\u201312 total jumps (~5\u20136/corner), strictly 90s rest',
-          tone: 'amber',
-        },
-        {
-          offset: 4,
-          name: 'Active Recovery',
-          recommendedMode: 'rest',
-          slot: 'Flexible',
-          cue: '~25 min walk, Achilles heel drops, hip & calf mobility',
-          tone: 'sky',
-        },
-        {
-          offset: 5,
-          name: 'Speed V-Shape',
-          recommendedMode: 'high',
-          slot: '~6:30\u20138:00 PM',
-          cue: '8 \u00d7 10 jumps (5 FH / 5 RTH), strictly 90s rest',
-          tone: 'amber',
-        },
-        {
-          offset: 6,
-          name: 'Total Rest',
-          recommendedMode: 'rest',
-          slot: '0 min',
-          cue: 'Glycogen reload, water & electrolytes, sleep buffer',
-          tone: 'slate',
-        },
-      ];
+  <div class="section-title">
+    <h2>7-Day Training Cycle</h2>
+  </div>
+  <div class="days-scroll" id="daysTabs"></div>
+  <div class="train-card" id="trainDetail"></div>
 
-      const defaultState = {
-        mode: 'high',
-        offset: 0,
-        checkedMeals: {
-          'meal-1': false,
-          'meal-2': false,
-          'meal-3': false,
-          'meal-4': false,
-        },
-      };
+  <div class="section-title">
+    <h2>Weighing Rules</h2>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Food</th><th>Scale State</th><th>Quick Ref</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Oats</strong></td><td>Dry (uncooked)</td><td>60g dry &asymp; 180–240g cooked</td></tr>
+      <tr><td><strong>Rice</strong></td><td>Cooked</td><td>150g &asymp; 50g raw; 225g &asymp; 75g raw</td></tr>
+      <tr><td><strong>Banana</strong></td><td>Peeled</td><td>110–150g edible</td></tr>
+      <tr><td><strong>Eggs</strong></td><td>Count / edible</td><td>1 whole &asymp; 50g; 1 white &asymp; 33g</td></tr>
+      <tr><td><strong>Milk</strong></td><td>Liquid volume</td><td>250mL = 1 cup</td></tr>
+    </tbody>
+  </table>
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
-          const parsed = JSON.parse(raw);
-          return {
-            mode: parsed.mode === 'rest' ? 'rest' : 'high',
-            offset: Number.isInteger(parsed.offset) && parsed.offset >= 0 && parsed.offset <= 6 ? parsed.offset : 0,
-            checkedMeals: {
-              'meal-1': Boolean(parsed.checkedMeals && parsed.checkedMeals['meal-1']),
-              'meal-2': Boolean(parsed.checkedMeals && parsed.checkedMeals['meal-2']),
-              'meal-3': Boolean(parsed.checkedMeals && parsed.checkedMeals['meal-3']),
-              'meal-4': Boolean(parsed.checkedMeals && parsed.checkedMeals['meal-4']),
-            },
-          };
-        } catch (err) {
-          console.warn('Could not read LocalStorage state:', err);
-          return structuredClone(defaultState);
-        }
-      }
+  <div class="note">
+    <strong>Quick Note:</strong> Rest days (~1,382 kcal) can feel light during a night shift—add extra rice or a lean protein (tuna, tofu, whey) if energy or lifts drop.
+  </div>
+</div>
 
-      function saveState(state) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.warn('Could not save LocalStorage state:', err);
-        }
-      }
+<script>
+const MEAL_DATA = {
+  high: {
+    label: "High-Output Target",
+    kcal: "~1,611 kcal",
+    macros: "79.6g P • 227.2g C • 42.0g F",
+    meals: [
+      { id: "m1", name: "Meal 1 — Pre-Shift", time: "5:30–6:30 PM", desc: "60g dry oats + 250mL whole milk + 150g peeled banana", macro: "~519 kcal | 19.8g P" },
+      { id: "m2", name: "Meal 2 — Mid-Shift", time: "11:30 PM–12:30 AM", desc: "2 whole eggs + 2 egg whites + 225g cooked rice", macro: "~470 kcal | 25.9g P" },
+      { id: "m3", name: "Meal 3 — Late Shift", time: "4:30–5:30 AM", desc: "2 whole eggs + 2 egg whites + 225g cooked rice", macro: "~470 kcal | 25.9g P" },
+      { id: "m4", name: "Meal 4 — Wind-Down", time: "7:00–7:30 AM", desc: "250mL whole milk", macro: "~152 kcal | 8.0g P" }
+    ]
+  },
+  rest: {
+    label: "Rest / Recovery Target",
+    kcal: "~1,382 kcal",
+    macros: "75.2g P • 175.9g C • 41.3g F",
+    meals: [
+      { id: "m1", name: "Meal 1 — Pre-Shift", time: "5:30–6:30 PM", desc: "60g dry oats + 250mL whole milk + 110g peeled banana", macro: "~484 kcal | 19.4g P" },
+      { id: "m2", name: "Meal 2 — Mid-Shift", time: "11:30 PM–12:30 AM", desc: "2 whole eggs + 2 egg whites + 150g cooked rice", macro: "~373 kcal | 23.9g P" },
+      { id: "m3", name: "Meal 3 — Late Shift", time: "4:30–5:30 AM", desc: "2 whole eggs + 2 egg whites + 150g cooked rice", macro: "~373 kcal | 23.9g P" },
+      { id: "m4", name: "Meal 4 — Wind-Down", time: "7:00–7:30 AM", desc: "250mL whole milk", macro: "~152 kcal | 8.0g P" }
+    ]
+  }
+};
 
-      let state = loadState();
+const TRAINING_DATA = [
+  { offset: 0, day: "Fri", name: "Match Day", type: "high", slot: "6:30–8:00 PM", dur: "Match length", cue: "10-min dynamic warm-up, gradual racket ramp, HA-HU breathing between long rallies, 5-min cool-down walk + stretches." },
+  { offset: 1, day: "Sat", name: "Light Shadow", type: "rest", slot: "Flexible", dur: "~20 mins", cue: "3-min wrist rolls, 15-min smooth shadow footwork (no jumps, quiet landings), 3×100 wall drives, light stretches." },
+  { offset: 2, day: "Sun", name: "Armor & Upper", type: "high", slot: "6:00–6:45 AM", dur: "35–45 mins", cue: "Slow Reverse Lunges (3×10/leg), Bench Press (3×8–10), Rows/Pull-Ups (3×8–10), Overhead/Pike Push-Ups (3×8–10), Plank (3×45–60s)." },
+  { offset: 3, day: "Mon", name: "Stamina V-Shape", type: "high", slot: "6:00–6:45 AM", dur: "25–30 mins", cue: "6 × 10–12 TOTAL jumps (~5–6 per corner: FH Rear & RTH Rear), strict 90s rest + 1×30s shadow lunges finisher." },
+  { offset: 4, day: "Tue", name: "Active Recovery", type: "rest", slot: "Flexible", dur: "~25 mins", cue: "20-min light walk, Achilles Drops (3×30s single-leg), 5-min rolling, 3×30s World's Greatest Stretch." },
+  { offset: 5, day: "Wed", name: "Speed V-Shape", type: "high", slot: "6:30–8:00 PM", dur: "~20 mins", cue: "8 × 10 jumps (5 FH Rear / 5 RTH Rear) at max speed, strict 90s rest. Sharp first step, quiet landing." },
+  { offset: 6, day: "Thu", name: "Total Rest", type: "rest", slot: "0 mins", dur: "Rest", cue: "Complete physical rest, hit carbs (rice, oats, banana) + water/electrolytes, optional 5-min gentle stretch." }
+];
 
-      function toneClasses(tone) {
-        switch (tone) {
-          case 'emerald':
-            return 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300';
-          case 'amber':
-            return 'border-amber-500/30 bg-amber-500/15 text-amber-300';
-          case 'sky':
-            return 'border-sky-500/30 bg-sky-500/15 text-sky-300';
-          default:
-            return 'border-slate-600/50 bg-slate-700/40 text-slate-300';
-        }
-      }
+let currentMode = localStorage.getItem("bc_mode") || "high";
+let currentDay = Number(localStorage.getItem("bc_day") || 0);
+let checkedMeals = JSON.parse(localStorage.getItem("bc_checks") || "{}");
 
-      function renderModeButtons() {
-        const highBtn = document.getElementById('mode-high-btn');
-        const restBtn = document.getElementById('mode-rest-btn');
-        const isHigh = state.mode === 'high';
+function saveState() {
+  localStorage.setItem("bc_mode", currentMode);
+  localStorage.setItem("bc_day", String(currentDay));
+  localStorage.setItem("bc_checks", JSON.stringify(checkedMeals));
+}
 
-        highBtn.setAttribute('aria-pressed', String(isHigh));
-        restBtn.setAttribute('aria-pressed', String(!isHigh));
+function setMode(mode) {
+  currentMode = mode;
+  saveState();
+  render();
+}
 
-        highBtn.className = isHigh
-          ? 'flex flex-col items-start rounded-xl border-2 border-emerald-400 bg-emerald-500/10 p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-emerald-400'
-          : 'flex flex-col items-start rounded-xl border border-slate-700 bg-slate-900/70 p-3.5 text-left opacity-80 transition hover:border-slate-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-sky-400';
+function toggleMeal(id) {
+  checkedMeals[id] = !checkedMeals[id];
+  saveState();
+  renderMeals();
+}
 
-        restBtn.className = !isHigh
-          ? 'flex flex-col items-start rounded-xl border-2 border-sky-400 bg-sky-500/10 p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-sky-400'
-          : 'flex flex-col items-start rounded-xl border border-slate-700 bg-slate-900/70 p-3.5 text-left opacity-80 transition hover:border-slate-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-sky-400';
+function resetChecks() {
+  checkedMeals = {};
+  saveState();
+  renderMeals();
+}
 
-        const modeObj = MODES[state.mode];
-        document.getElementById('kpi-kcal').textContent = modeObj.kcal;
-        document.getElementById('kpi-macros').textContent = modeObj.macros;
+function selectDay(offset) {
+  currentDay = offset;
+  currentMode = TRAINING_DATA[offset].type;
+  saveState();
+  render();
+}
 
-        const badge = document.getElementById('active-mode-badge');
-        badge.textContent = modeObj.badge;
-        badge.className = isHigh
-          ? 'rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300'
-          : 'rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300';
-      }
+function renderMeals() {
+  const data = MEAL_DATA[currentMode];
+  const container = document.getElementById("mealsContainer");
+  container.innerHTML = data.meals.map(m => {
+    const done = !!checkedMeals[m.id];
+    return `
+      <label class="meal-card ${done ? "done" : ""}">
+        <input type="checkbox" ${done ? "checked" : ""} onchange="toggleMeal('${m.id}')">
+        <div class="meal-body">
+          <div class="meal-head">
+            <span class="meal-name">${m.name}</span>
+            <span class="meal-time">${m.time}</span>
+          </div>
+          <div class="meal-desc">${m.desc}</div>
+          <div class="meal-macro">${m.macro}</div>
+        </div>
+      </label>
+    `;
+  }).join("");
+}
 
-      function renderMeals() {
-        const container = document.getElementById('meal-list');
-        const meals = MODES[state.mode].meals;
-        container.innerHTML = '';
+function renderTraining() {
+  const tabs = document.getElementById("daysTabs");
+  tabs.innerHTML = TRAINING_DATA.map(t => `
+    <button class="day-chip ${t.offset === currentDay ? "active" : ""}" onclick="selectDay(${t.offset})">
+      ${t.day} (O${t.offset})
+    </button>
+  `).join("");
 
-        let completedCount = 0;
+  const t = TRAINING_DATA[currentDay];
+  const pillClass = t.type === "high" ? "ok" : "warn";
+  document.getElementById("trainDetail").innerHTML = `
+    <div style="font-size:1.1rem;font-weight:700;">${t.day} — ${t.name} (Offset ${t.offset})</div>
+    <div class="train-meta">
+      <span class="pill ${pillClass}">${t.type === "high" ? "High-Output Diet" : "Rest / Recovery Diet"}</span>
+      <span class="pill">Slot: ${t.slot}</span>
+      <span class="pill">${t.dur}</span>
+    </div>
+    <div style="font-size:0.92rem;color:var(--text);">${t.cue}</div>
+  `;
+}
 
-        meals.forEach((meal) => {
-          const isChecked = Boolean(state.checkedMeals[meal.id]);
-          if (isChecked) completedCount += 1;
+function render() {
+  const data = MEAL_DATA[currentMode];
+  document.getElementById("btnHigh").className = "toggle-btn" + (currentMode === "high" ? " active" : "");
+  document.getElementById("btnRest").className = "toggle-btn" + (currentMode === "rest" ? " active rest" : "");
+  document.getElementById("modeLabel").textContent = data.label;
+  document.getElementById("kcalVal").textContent = data.kcal;
+  document.getElementById("macroVal").textContent = data.macros;
+  renderMeals();
+  renderTraining();
+}
 
-          const card = document.createElement('label');
-          card.htmlFor = meal.id;
-          card.className = [
-            'flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 transition',
-            isChecked
-              ? 'border-emerald-500/40 bg-emerald-950/25'
-              : 'border-slate-800 bg-cardbg hover:border-slate-700',
-          ].join(' ');
-
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.id = meal.id;
-          checkbox.checked = isChecked;
-          checkbox.className =
-            'meal-checkbox mt-1 h-5 w-5 shrink-0 cursor-pointer rounded-md border-slate-600 bg-slate-900 text-emerald-500 focus:ring-2 focus:ring-emerald-400';
-          checkbox.addEventListener('change', () => {
-            state.checkedMeals[meal.id] = checkbox.checked;
-            saveState(state);
-            renderMeals();
-          });
-
-          const content = document.createElement('div');
-          content.className = 'min-w-0 flex-1';
-
-          const topRow = document.createElement('div');
-          topRow.className = 'flex flex-wrap items-center justify-between gap-2';
-
-          const title = document.createElement('span');
-          title.className = `text-sm font-bold ${isChecked ? 'text-emerald-300 line-through' : 'text-white'}`;
-          title.textContent = meal.title;
-
-          const timePill = document.createElement('span');
-          timePill.className = 'rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-sky-300';
-          timePill.textContent = meal.time;
-
-          topRow.appendChild(title);
-          topRow.appendChild(timePill);
-
-          const portion = document.createElement('p');
-          portion.className = 'mt-1.5 text-sm font-medium text-slate-200';
-          portion.textContent = meal.portion;
-
-          const note = document.createElement('p');
-          note.className = 'mt-0.5 text-xs text-slate-400';
-          note.textContent = meal.note;
-
-          content.appendChild(topRow);
-          content.appendChild(portion);
-          content.appendChild(note);
-
-          card.appendChild(checkbox);
-          card.appendChild(content);
-          container.appendChild(card);
-        });
-
-        document.getElementById('kpi-progress').textContent = `${completedCount} / ${meals.length}`;
-        const pct = Math.round((completedCount / meals.length) * 100);
-        document.getElementById('progress-bar').style.width = `${pct}%`;
-      }
-
-      function renderTraining() {
-        const container = document.getElementById('training-list');
-        const select = document.getElementById('offset-select');
-        select.value = String(state.offset);
-        container.innerHTML = '';
-
-        TRAINING.forEach((item) => {
-          const isSelected = item.offset === state.offset;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = [
-            'flex w-full flex-col gap-2 rounded-2xl border p-4 text-left transition sm:flex-row sm:items-center sm:justify-between',
-            isSelected
-              ? 'border-sky-400 bg-sky-950/35 ring-1 ring-sky-400/50'
-              : 'border-slate-800 bg-cardbg hover:border-slate-700',
-          ].join(' ');
-
-          btn.addEventListener('click', () => {
-            state.offset = item.offset;
-            state.mode = item.recommendedMode;
-            saveState(state);
-            renderAll();
-          });
-
-          const left = document.createElement('div');
-          left.className = 'min-w-0 flex-1';
-
-          const header = document.createElement('div');
-          header.className = 'flex flex-wrap items-center gap-2';
-
-          const offsetTag = document.createElement('span');
-          offsetTag.className = 'rounded-md bg-slate-800 px-2 py-0.5 text-xs font-bold text-slate-300';
-          offsetTag.textContent = `Offset ${item.offset}`;
-
-          const pill = document.createElement('span');
-          pill.className = `rounded-full border px-2.5 py-0.5 text-xs font-bold ${toneClasses(item.tone)}`;
-          pill.textContent = item.name;
-
-          if (isSelected) {
-            const activeTag = document.createElement('span');
-            activeTag.className = 'rounded-full bg-sky-400 px-2 py-0.5 text-[10px] font-extrabold uppercase text-slate-950';
-            activeTag.textContent = 'Selected';
-            header.appendChild(activeTag);
-          }
-
-          header.appendChild(offsetTag);
-          header.appendChild(pill);
-
-          const cue = document.createElement('p');
-          cue.className = 'mt-1.5 text-xs text-slate-300 sm:text-sm';
-          cue.textContent = item.cue;
-
-          left.appendChild(header);
-          left.appendChild(cue);
-
-          const right = document.createElement('div');
-          right.className = 'flex shrink-0 items-center gap-2 sm:flex-col sm:items-end';
-
-          const slot = document.createElement('span');
-          slot.className = 'text-xs font-semibold text-slate-200';
-          slot.textContent = item.slot;
-
-          const modeHint = document.createElement('span');
-          modeHint.className = 'text-[11px] text-slate-400';
-          modeHint.textContent = item.recommendedMode === 'high' ? 'High-Output' : 'Recovery/Rest';
-
-          right.appendChild(slot);
-          right.appendChild(modeHint);
-
-          btn.appendChild(left);
-          btn.appendChild(right);
-          container.appendChild(btn);
-        });
-      }
-
-      function renderAll() {
-        renderModeButtons();
-        renderMeals();
-        renderTraining();
-      }
-
-      document.getElementById('mode-high-btn').addEventListener('click', () => {
-        state.mode = 'high';
-        saveState(state);
-        renderAll();
-      });
-
-      document.getElementById('mode-rest-btn').addEventListener('click', () => {
-        state.mode = 'rest';
-        saveState(state);
-        renderAll();
-      });
-
-      document.getElementById('offset-select').addEventListener('change', (e) => {
-        const nextOffset = Number(e.target.value);
-        if (Number.isInteger(nextOffset) && nextOffset >= 0 && nextOffset <= 6) {
-          state.offset = nextOffset;
-          state.mode = TRAINING[nextOffset].recommendedMode;
-          saveState(state);
-          renderAll();
-        }
-      });
-
-      document.getElementById('reset-checks-btn').addEventListener('click', () => {
-        state.checkedMeals = {
-          'meal-1': false,
-          'meal-2': false,
-          'meal-3': false,
-          'meal-4': false,
-        };
-        saveState(state);
-        renderMeals();
-      });
-
-      renderAll();
-    })();
-  </script>
+render();
+</script>
 </body>
 </html>
