@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Badminton Cut & Night-Shift Cheat Sheet</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+    --warn: #f59e0b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .card h2 { font-size: 1rem; margin: 0 0 8px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .big { font-size: 1.35rem; font-weight: 700; color: var(--accent2); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.92rem; }
+  th { background: #162033; color: var(--accent); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: rgba(56,189,248,0.15); color: var(--accent); }
+  .pill.warn { background: rgba(245,158,11,0.18); color: var(--warn); }
+  .pill.ok { background: rgba(34,197,94,0.18); color: var(--accent2); }
+  .note { background: rgba(245,158,11,0.1); border-left: 4px solid var(--warn); padding: 12px 14px; border-radius: 8px; color: #fde68a; font-size: 0.9rem; }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .card, table { background: #fff; border-color: #ccc; }
+    th { background: #f1f5f9; color: #0f172a; }
+    .note { color: #000; background: #fffbeb; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Badminton Cut &amp; Night-Shift Cheat Sheet</h1>
+  <p class="sub">4-Meal Plan (5 Staples) &bull; 9:00 PM Shift Timing &bull; 7-Day Revolving Schedule</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>High-Output Days</h2>
+      <div class="big">~1,611 kcal</div>
+      <div>79.6g P &bull; 227.2g C &bull; 42.0g F</div>
+      <div class="sub" style="margin:6px 0 0;">Match, Stamina V-Shape, Armor</div>
+    </div>
+    <div class="card">
+      <h2>Recovery / Rest Days</h2>
+      <div class="big">~1,382 kcal</div>
+      <div>75.2g P &bull; 175.9g C &bull; 41.3g F</div>
+      <div class="sub" style="margin:6px 0 0;">Active Recovery, Total Rest</div>
+    </div>
+    <div class="card">
+      <h2>Daily Egg Cap</h2>
+      <div class="big">4 Whole + 4 Whites</div>
+      <div>Keeps saturated fat lower than 8 whole eggs</div>
+    </div>
+  </div>
+
+  <h2 style="margin:0 0 8px;">4-Meal Shift Schedule</h2>
+  <table>
+    <thead>
+      <tr><th>Meal</th><th>Time</th><th>High-Output (Match / V-Shape / Armor)</th><th>Rest / Recovery</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Meal 1</strong></td><td>~5:30–6:30 PM</td><td>60g dry oats + 250mL milk + 150g banana</td><td>60g dry oats + 250mL milk + 110g banana</td></tr>
+      <tr><td><strong>Meal 2</strong></td><td>~11:30 PM–12:30 AM</td><td>2 whole eggs + 2 whites + 225g cooked rice</td><td>2 whole eggs + 2 whites + 150g cooked rice</td></tr>
+      <tr><td><strong>Meal 3</strong></td><td>~4:30–5:30 AM</td><td>2 whole eggs + 2 whites + 225g cooked rice</td><td>2 whole eggs + 2 whites + 150g cooked rice</td></tr>
+      <tr><td><strong>Meal 4</strong></td><td>~7:00–7:30 AM</td><td>250mL whole milk</td><td>250mL whole milk</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin:0 0 8px;">Weighing Rules</h2>
+  <table>
+    <thead>
+      <tr><th>Item</th><th>How to Weigh</th><th>Quick Conversion</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Oats</td><td><strong>Dry (uncooked)</strong></td><td>60g dry &asymp; 180–240g cooked</td></tr>
+      <tr><td>Rice</td><td><strong>Cooked</strong></td><td>150g cooked &asymp; 50g raw; 225g &asymp; 75g raw</td></tr>
+      <tr><td>Banana</td><td><strong>Peeled</strong></td><td>110–150g edible</td></tr>
+      <tr><td>Eggs</td><td><strong>Count / edible</strong></td><td>1 large whole &asymp; 50g; 1 white &asymp; 33g</td></tr>
+      <tr><td>Milk</td><td><strong>Liquid</strong></td><td>250mL = 1 cup</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin:0 0 8px;">7-Day Revolving Training</h2>
+  <table>
+    <thead>
+      <tr><th>Offset</th><th>Session</th><th>Best Slot</th><th>Key Cue</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td><span class="pill ok">Match Day</span></td><td>~6:30–8:00 PM</td><td>Controlled pacing, HA-HU breathing</td></tr>
+      <tr><td>1</td><td><span class="pill">Light Shadow / Rest</span></td><td>Flexible</td><td>~20 min, quiet landings, no jumps</td></tr>
+      <tr><td>2</td><td><span class="pill ok">Armor &amp; Upper Body</span></td><td>~6:00–6:45 AM</td><td>35–45 min, 3x8–10 compounds</td></tr>
+      <tr><td>3</td><td><span class="pill warn">Stamina V-Shape</span></td><td>~6:00–6:45 AM</td><td>6 &times; 10–12 total jumps (~5–6/corner), 90s rest</td></tr>
+      <tr><td>4</td><td><span class="pill">Active Recovery</span></td><td>Flexible</td><td>~25 min walk, Achilles drops, mobility</td></tr>
+      <tr><td>5</td><td><span class="pill warn">Speed V-Shape</span></td><td>~6:30–8:00 PM</td><td>8 &times; 10 jumps (5 FH / 5 RTH), 90s rest</td></tr>
+      <tr><td>6</td><td><span class="pill">Total Rest</span></td><td>0 min</td><td>Glycogen reload, hydrate, sleep</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Quick Check:</strong> Rest days (~1,382 kcal) can feel tight on shift—add a small rice or lean protein top-up (tuna, tofu, whey) if energy or lifts dip.
+  </div>
+</div>
+</body>
+</html>
