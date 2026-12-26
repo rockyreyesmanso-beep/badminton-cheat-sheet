@@ -135,4 +135,496 @@
       </div>
 
       <div class="mt-4 space-y-4 text-sm">
-        
+        <div id="modal-context-banner" class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100"></div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Exact Session Protocol</span>
+            <span id="modal-duration" class="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300"></span>
+          </div>
+          <div id="modal-blocks" class="mt-3 space-y-2.5 text-xs text-slate-200"></div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Synced 4-Meal Checklist</span>
+            <span id="modal-profile-label" class="text-xs font-semibold text-slate-300"></span>
+          </div>
+          <div id="modal-meals" class="mt-2.5 space-y-2 text-xs text-slate-200"></div>
+          <div class="mt-3 rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 text-[11px] text-slate-300">
+            <strong class="text-amber-300">Prep &amp; Egg Rule:</strong> Non-stick pan with minimal oil. Keep eggs at <strong>4 whole + 4 whites</strong>; if using jumbo whole eggs (~63g edible), trim 25–50g cooked rice or a splash of oil so cut calories stay on track.
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+        <span id="modal-sync-status" class="text-xs text-slate-400"></span>
+        <button id="modal-apply-btn" type="button" class="rounded-xl bg-sky-400 px-4 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-sky-300">
+          Sync &amp; Select This Day
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'badminton_cut_shift_v6';
+      const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      const DRILL_GUIDES = {
+        'Match Day': {
+          duration: '60–90 min total',
+          context: 'Game-day priority: protect left-handed lunge deceleration and keep rally energy steady before the 9:00 PM shift.',
+          blocks: [
+            { phase: 'Warm-Up (10–12 min)', detail: 'Brisk walk (3 min), ankle rocks + hip circles (3 min), easy cross-court rallies focusing on split-step timing (5 min).' },
+            { phase: 'Match Execution', detail: 'Use HA-HU exhale cues on long rallies; lead left-handed rear-court recoveries with a smooth scissor-kick—skip all-out ego jumps if legs feel heavy.' },
+            { phase: 'Hydration & Cooldown (5–8 min)', detail: '500–750 mL water + electrolytes; gentle standing calf, quad, and chest-opener stretches before shift meal.' },
+          ],
+        },
+        'Match Day (Pace)': {
+          duration: '60–90 min total (Paced)',
+          context: 'High-density match week (4+ games): conserve tendon elasticity so you can still finish your night shift.',
+          blocks: [
+            { phase: 'Warm-Up (10 min)', detail: 'Extra calf/Achilles mobilization before stepping on court; avoid cold max-reach lunges.' },
+            { phase: 'Pacing Rule', detail: 'Favor placement, net deception, and controlled rotations over repeated full-court sprint-stops.' },
+            { phase: 'Post-Match', detail: 'Electrolytes + sleep buffer; use the Dense + Top-Up rice/protein note if shift focus drops.' },
+          ],
+        },
+        'Light Shadow': {
+          duration: '~20 min (Zero Jumps)',
+          context: 'Low-impact footwork tune-up: keeps left-handed corner geometry sharp without adding plyometric fatigue.',
+          blocks: [
+            { phase: '0–3 min — Joint Prep', detail: 'Wrist circles, forearm pronation/supination, shoulder rolls, 20 ankle rocks per side, light side shuffles.' },
+            { phase: '3–17 min — Corner Glides', detail: '14 rounds of 45s smooth front, mid, and rear-court glides + 15s rest. Left-handed front lunges stay controlled with knee tracking over toes. NO jumps.' },
+            { phase: '17–20 min — Cooldown', detail: 'Slow walk + 30s/side calf, quad, and hip-flexor stretches.' },
+          ],
+        },
+        'Active Recovery': {
+          duration: '~25 min (Low Impact)',
+          context: 'Post-match or mid-week flush to clear lower-leg stiffness and protect the Achilles.',
+          blocks: [
+            { phase: '0–15 min — Flush', detail: 'Easy outdoor walk or flat spin at conversational pace (RPE 3–4/10).' },
+            { phase: '15–22 min — Tendon & Mobility', detail: '2×12 slow eccentric heel drops (pain-free), 90/90 hip switches, thoracic rotations.' },
+            { phase: 'Guardrail', detail: 'No jump-smashes, no scissor-kick leaps, no weighted lunges.' },
+          ],
+        },
+        'Armor & Upper Body': {
+          duration: '35–45 min',
+          context: 'Strength & durability day: builds upper-body/shoulder stability and controlled single-leg braking for badminton.',
+          blocks: [
+            { phase: 'Warm-Up (5 min)', detail: 'Band/scapular pull-aparts, arm circles, bodyweight glute bridges.' },
+            { phase: 'Main Lifts (3 sets × 8–10 reps, 90s rest)', detail: 'Inverted/dumbbell rows, overhead press or push-ups, controlled reverse lunges (left-leg emphasis), 3×30–45s planks.' },
+            { phase: 'Stop Rule', detail: 'Leave 2 reps in reserve on legs so court/V-Shape sessions stay crisp.' },
+          ],
+        },
+        'Armor (Light)': {
+          duration: '25–30 min (Upper/Core)',
+          context: 'Trimmed strength day for heavy match weeks so legs stay fresh.',
+          blocks: [
+            { phase: 'Main Work (2–3 sets × 10–12 reps)', detail: 'Light rows, push-ups/pike push-ups (optional), face pulls/rear-delt work, dead bugs.' },
+            { phase: 'Skip List', detail: 'Skip heavy lunges and V-Shape jumps on this day.' },
+          ],
+        },
+        'Stamina V-Shape': {
+          duration: '30–35 min (Strict Rest)',
+          context: 'Aerobic-anaerobic V-Shape conditioning—rest timers are non-negotiable for quality.',
+          blocks: [
+            { phase: 'Warm-Up (6 min)', detail: 'Dynamic hips, ankles, 2×30s light shadow corners.' },
+            { phase: 'Main Set', detail: '6 rounds × 10–12 total V-Shape jumps (~5–6 per rear corner), STRICT 90s rest between rounds.' },
+            { phase: 'Quality Cue', detail: 'Quiet landings; stop early if form breaks down or Achilles hurts.' },
+          ],
+        },
+        'Speed V-Shape': {
+          duration: '35–40 min (Strict Rest)',
+          context: 'First-step explosiveness & forehand/round-the-head corner transitions.',
+          blocks: [
+            { phase: 'Warm-Up (6 min)', detail: 'Split-step hops, wrist snap shadows, short acceleration strides.' },
+            { phase: 'Main Set', detail: '8 rounds × 10 jumps (5 forehand / 5 round-the-head), STRICT 90s rest.' },
+            { phase: 'Quality Cue', detail: 'Fast takeoff and balance—don’t sacrifice recovery step for extra height.' },
+          ],
+        },
+        'Speed V-Shape (Capped)': {
+          duration: '25–30 min (Capped)',
+          context: 'Multi-match week cap: keeps speed sharpness without overloading tendons.',
+          blocks: [
+            { phase: 'Main Set', detail: '6 rounds × 10 jumps (5 FH / 5 RTH), STRICT 90s rest.' },
+            { phase: 'Guardrail', detail: 'Cut to 4 rounds if legs feel heavy from your previous match.' },
+          ],
+        },
+        'Total Rest': {
+          duration: '0 min training',
+          context: 'Full CNS & glycogen reset—especially valuable during a 72–75 kg cut on night shift.',
+          blocks: [
+            { phase: 'Focus', detail: 'Protect your sleep window after shift; sip water steadily (2–2.5 L/day).' },
+            { phase: 'Optional Top-Up', detail: 'If shift energy dips, add 50–75g cooked rice or lean protein (tuna/tofu/whey).' },
+          ],
+        },
+      };
+
+      const PROFILES = {
+        match: {
+          label: 'Match Fuel',
+          kcal: '~1,611 kcal',
+          macros: '79.6g P \u2022 227.2g C \u2022 42.0g F',
+          meals: [
+            { id: 'm1', title: 'Meal 1 \u2014 Pre-Shift', time: '5:30–6:30 PM', portion: '60g dry oats + 250mL whole milk + 150g banana', note: 'Peak pre-court glycogen (~2.5–3.5h before 9 PM shift)' },
+            { id: 'm2', title: 'Meal 2 \u2014 Mid-Shift', time: '11:30 PM–12:30 AM', portion: '2 whole eggs + 2 whites + 225g cooked rice', note: 'Non-stick minimal oil; steady mid-shift focus' },
+            { id: 'm3', title: 'Meal 3 \u2014 Late Shift', time: '4:30–5:30 AM', portion: '2 whole eggs + 2 whites + 225g cooked rice', note: 'Post-match glycogen & amino anchor' },
+            { id: 'm4', title: 'Meal 4 \u2014 Wind-Down', time: '7:00–7:30 AM', portion: '250mL whole milk', note: '60–90 min before sleep' },
+          ],
+        },
+        high: {
+          label: 'Training High',
+          kcal: '~1,565 kcal',
+          macros: '78.8g P \u2022 214.0g C \u2022 41.8g F',
+          meals: [
+            { id: 'm1', title: 'Meal 1 \u2014 Pre-Shift', time: '5:30–6:30 PM', portion: '60g dry oats + 250mL whole milk + 130g banana', note: 'Slightly trimmed banana for cut' },
+            { id: 'm2', title: 'Meal 2 \u2014 Mid-Shift', time: '11:30 PM–12:30 AM', portion: '2 whole eggs + 2 whites + 200g cooked rice', note: 'Session fuel (non-stick minimal oil)' },
+            { id: 'm3', title: 'Meal 3 \u2014 Late Shift', time: '4:30–5:30 AM', portion: '2 whole eggs + 2 whites + 200g cooked rice', note: 'Repair anchor' },
+            { id: 'm4', title: 'Meal 4 \u2014 Wind-Down', time: '7:00–7:30 AM', portion: '250mL whole milk', note: 'Sleep buffer' },
+          ],
+        },
+        recovery: {
+          label: 'Recovery / Rest Cut',
+          kcal: '~1,382 kcal',
+          macros: '75.2g P \u2022 175.9g C \u2022 41.3g F',
+          meals: [
+            { id: 'm1', title: 'Meal 1 \u2014 Pre-Shift', time: '5:30–6:30 PM', portion: '60g dry oats + 250mL whole milk + 110g banana', note: 'Deficit-friendly oats base' },
+            { id: 'm2', title: 'Meal 2 \u2014 Mid-Shift', time: '11:30 PM–12:30 AM', portion: '2 whole eggs + 2 whites + 150g cooked rice', note: 'Lower carb load (~50g raw equiv)' },
+            { id: 'm3', title: 'Meal 3 \u2014 Late Shift', time: '4:30–5:30 AM', portion: '2 whole eggs + 2 whites + 150g cooked rice', note: 'Lower carb load (~50g raw equiv)' },
+            { id: 'm4', title: 'Meal 4 \u2014 Wind-Down', time: '7:00–7:30 AM', portion: '250mL whole milk', note: 'Evening protein' },
+          ],
+        },
+        dense: {
+          label: 'Dense + Top-Up',
+          kcal: '~1,710 kcal',
+          macros: '86.0g P \u2022 248.0g C \u2022 42.5g F',
+          meals: [
+            { id: 'm1', title: 'Meal 1 \u2014 Pre-Shift', time: '5:30–6:30 PM', portion: '60g dry oats + 250mL whole milk + 150g banana', note: 'Full pre-shift carbs' },
+            { id: 'm2', title: 'Meal 2 \u2014 Mid-Shift', time: '11:30 PM–12:30 AM', portion: '2 whole eggs + 2 whites + 225g rice + 75g lean top-up', note: 'Canned tuna, tofu, or whey' },
+            { id: 'm3', title: 'Meal 3 \u2014 Late Shift', time: '4:30–5:30 AM', portion: '2 whole eggs + 2 whites + 250g cooked rice', note: 'Prevents night-shift bonk' },
+            { id: 'm4', title: 'Meal 4 \u2014 Wind-Down', time: '7:00–7:30 AM', portion: '250mL whole milk', note: 'Recovery cap' },
+          ],
+        },
+      };
+
+      function getMondayISO(date = new Date()) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = d.getDay();
+        d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+        return d.toISOString().slice(0, 10);
+      }
+
+      function getTodayIndexMon0() {
+        const day = new Date().getDay();
+        return day === 0 ? 6 : day - 1;
+      }
+
+      function loadState() {
+        const monday = getMondayISO();
+        const today = getTodayIndexMon0();
+        const fallback = {
+          weekStart: monday,
+          gameDays: [4],
+          selectedDay: today,
+          profile: 'match',
+          checkedMeals: { m1: false, m2: false, m3: false, m4: false },
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const p = JSON.parse(raw);
+          const newWeek = p.weekStart !== monday;
+          return {
+            weekStart: monday,
+            gameDays: Array.isArray(p.gameDays) ? p.gameDays.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6) : [4],
+            selectedDay: newWeek ? 0 : (Number.isInteger(p.selectedDay) ? p.selectedDay : today),
+            profile: PROFILES[p.profile] ? p.profile : 'match',
+            checkedMeals: newWeek ? { m1: false, m2: false, m3: false, m4: false } : {
+              m1: Boolean(p.checkedMeals?.m1),
+              m2: Boolean(p.checkedMeals?.m2),
+              m3: Boolean(p.checkedMeals?.m3),
+              m4: Boolean(p.checkedMeals?.m4),
+            },
+          };
+        } catch { return fallback; }
+      }
+
+      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      let state = loadState();
+      let modalItem = null;
+
+      function buildSchedule(gameDays) {
+        const gameSet = new Set(gameDays);
+        const count = gameDays.length;
+        const plan = DAYS.map((day, idx) => ({ idx, day, name: 'Unassigned', profile: 'recovery', slot: 'Flexible', cue: '', tone: 'slate', isMatch: gameSet.has(idx) }));
+
+        gameDays.forEach((idx) => {
+          const isDense = count >= 4;
+          plan[idx].name = count === 7 ? 'Match Day (Pace)' : 'Match Day';
+          plan[idx].profile = isDense ? 'dense' : 'match';
+          plan[idx].slot = '6:30–8:00 PM';
+          plan[idx].cue = isDense ? 'Paced match + hydration; tap Details for steps.' : 'Warm-up, HA-HU breathing, left-handed recovery.';
+          plan[idx].tone = 'emerald';
+        });
+
+        if (count <= 4) {
+          gameDays.forEach((idx) => {
+            const next = (idx + 1) % 7;
+            if (!plan[next].isMatch && plan[next].name === 'Unassigned') {
+              plan[next].name = 'Active Recovery';
+              plan[next].profile = count >= 2 ? 'high' : 'recovery';
+              plan[next].slot = '~25 min';
+              plan[next].cue = 'Post-match flush: walk, Achilles heel drops, mobility.';
+              plan[next].tone = 'sky';
+            }
+          });
+        }
+
+        if (count === 0) {
+          const zero = [
+            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: '3×8–10 rows/press/rev lunges + plank.', tone: 'emerald' },
+            { name: 'Active Recovery', profile: 'recovery', slot: '~25 min', cue: 'Walk + Achilles heel drops; no jumps.', tone: 'sky' },
+            { name: 'Stamina V-Shape', profile: 'high', slot: '6:00–6:45 AM', cue: '6×10–12 corner jumps, strict 90s rest.', tone: 'amber' },
+            { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
+            { name: 'Speed V-Shape', profile: 'high', slot: '6:30–8:00 PM', cue: '8×10 jumps (5 FH / 5 RTH), 90s rest.', tone: 'amber' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Sleep & hydration reset.', tone: 'slate' },
+            { name: 'Active Recovery', profile: 'recovery', slot: '~20 min', cue: 'Pre-Monday mobility flush.', tone: 'sky' },
+          ];
+          zero.forEach((item, idx) => Object.assign(plan[idx], item));
+          return plan;
+        }
+
+        const queues = {
+          1: [
+            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: '3×8–10 rows/press/rev lunges + plank.', tone: 'emerald' },
+            { name: 'Stamina V-Shape', profile: 'high', slot: '6:00–6:45 AM', cue: '6×10–12 corner jumps, strict 90s rest.', tone: 'amber' },
+            { name: 'Speed V-Shape', profile: 'high', slot: '6:30–8:00 PM', cue: '8×10 jumps (5 FH / 5 RTH), 90s rest.', tone: 'amber' },
+            { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Glycogen reload.', tone: 'slate' },
+          ],
+          2: [
+            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: 'Controlled leg volume ahead of 2nd match.', tone: 'emerald' },
+            { name: 'Speed V-Shape (Capped)', profile: 'high', slot: '6:30–8:00 PM', cue: '6×10 jumps (5 FH / 5 RTH), 90s rest.', tone: 'amber' },
+            { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Full reset.', tone: 'slate' },
+          ],
+          3: [
+            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: 'Upper/core focus; skip plyos.', tone: 'emerald' },
+            { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Tendon recovery.', tone: 'slate' },
+          ],
+          4: [
+            { name: 'Armor (Light)', profile: 'dense', slot: '30 min', cue: 'Upper/scapular work + Dense top-up.', tone: 'emerald' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Sleep & hydration.', tone: 'slate' },
+          ],
+          5: [
+            { name: 'Active Recovery', profile: 'dense', slot: '~20 min', cue: 'Calf flush + top-up carbs.', tone: 'sky' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Off-court reset.', tone: 'slate' },
+          ],
+          6: [
+            { name: 'Active Recovery', profile: 'dense', slot: '~20 min', cue: 'Protect Achilles & knees.', tone: 'sky' },
+          ],
+        };
+
+        const q = [...(queues[Math.min(count, 6)] || [])];
+        const open = plan.filter((d) => d.name === 'Unassigned').map((d) => d.idx).sort((a, b) => {
+          const adjA = (gameSet.has((a + 6) % 7) ? 1 : 0) + (gameSet.has((a + 1) % 7) ? 1 : 0);
+          const adjB = (gameSet.has((b + 6) % 7) ? 1 : 0) + (gameSet.has((b + 1) % 7) ? 1 : 0);
+          return adjA - adjB || a - b;
+        });
+
+        open.forEach((idx) => {
+          const next = q.shift();
+          if (next) Object.assign(plan[idx], next);
+          else Object.assign(plan[idx], { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Match freshness buffer.', tone: 'slate' });
+        });
+        return plan;
+      }
+
+      function toneClasses(tone) {
+        if (tone === 'emerald') return 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300';
+        if (tone === 'amber') return 'border-amber-500/30 bg-amber-500/15 text-amber-300';
+        if (tone === 'sky') return 'border-sky-500/30 bg-sky-500/15 text-sky-300';
+        return 'border-slate-600/50 bg-slate-700/40 text-slate-300';
+      }
+
+      function openModal(item, schedule) {
+        modalItem = item;
+        const prof = PROFILES[item.profile];
+        const matchCount = schedule.filter((d) => d.isMatch).length;
+        const highCount = schedule.filter((d) => d.profile === 'match' || d.profile === 'high' || d.profile === 'dense').length;
+        const guide = DRILL_GUIDES[item.name] || {
+          duration: item.slot,
+          context: item.cue,
+          blocks: [{ phase: 'Session', detail: item.cue }],
+        };
+
+        document.getElementById('modal-meta').textContent = `${item.day} • ${item.slot}`;
+        document.getElementById('modal-title').textContent = item.name;
+        document.getElementById('modal-week-summary').textContent = `Week load: ${matchCount} match day(s), ${highCount} high-output meal day(s), ${7 - highCount} recovery meal day(s).`;
+        document.getElementById('modal-duration').textContent = guide.duration;
+        document.getElementById('modal-context-banner').textContent = guide.context;
+        document.getElementById('modal-profile-label').textContent = `${prof.label} (${prof.kcal} • ${prof.macros})`;
+
+        document.getElementById('modal-blocks').innerHTML = guide.blocks
+          .map((b) => `<div class="rounded-lg bg-slate-900/90 p-2.5"><div class="font-bold text-sky-300">${b.phase}</div><div class="mt-0.5 text-slate-200">${b.detail}</div></div>`)
+          .join('');
+
+        const mealsEl = document.getElementById('modal-meals');
+        mealsEl.innerHTML = '';
+        prof.meals.forEach((m) => {
+          const checked = Boolean(state.checkedMeals[m.id]);
+          const row = document.createElement('label');
+          row.className = 'flex cursor-pointer items-start gap-2.5 rounded-lg bg-slate-900/90 p-2.5';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked;
+          cb.className = 'meal-checkbox mt-0.5 h-4 w-4 shrink-0 rounded border-slate-600 bg-slate-900';
+          cb.onchange = () => {
+            state.checkedMeals[m.id] = cb.checked;
+            saveState();
+            renderAll();
+          };
+          const text = document.createElement('div');
+          text.innerHTML = `<div class="font-bold ${checked ? 'text-emerald-300 line-through' : 'text-white'}">${m.title} <span class="font-normal text-sky-300">(${m.time})</span></div><div class="text-slate-200">${m.portion}</div><div class="text-[11px] text-slate-400">${m.note}</div>`;
+          row.append(cb, text);
+          mealsEl.appendChild(row);
+        });
+
+        document.getElementById('modal-sync-status').textContent = state.selectedDay === item.idx ? 'Currently synced with your main view.' : 'Tap Sync to make this your active day.';
+        const modal = document.getElementById('day-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('day-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalItem = null;
+      }
+
+      function renderAll() {
+        const schedule = buildSchedule(state.gameDays);
+        const count = state.gameDays.length;
+        document.getElementById('week-reset-badge').textContent = `Week of ${state.weekStart}`;
+        document.getElementById('scenario-badge').textContent = `${count} Match${count === 1 ? '' : 'es'}/wk`;
+        document.getElementById('game-day-summary').textContent = count ? `Active: ${state.gameDays.map((i) => DAYS[i]).join(', ')}` : '0 matches (balanced cut)';
+
+        const chips = document.getElementById('game-day-chips');
+        chips.innerHTML = '';
+        DAYS.forEach((label, idx) => {
+          const active = state.gameDays.includes(idx);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.className = active ? 'rounded-lg border border-amber-400 bg-amber-400 py-2 text-xs font-extrabold text-slate-950' : 'rounded-lg border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-slate-300 hover:border-slate-500';
+          b.onclick = () => {
+            state.gameDays = active ? state.gameDays.filter((d) => d !== idx) : [...state.gameDays, idx].sort((a, b) => a - b);
+            const nextSched = buildSchedule(state.gameDays);
+            state.profile = nextSched[state.selectedDay].profile;
+            saveState();
+            renderAll();
+          };
+          chips.appendChild(b);
+        });
+
+        ['match', 'high', 'recovery', 'dense'].forEach((key) => {
+          const el = document.getElementById(`profile-${key}`);
+          el.className = state.profile === key ? 'rounded-xl border-2 border-sky-400 bg-sky-500/15 p-2.5 text-left text-xs' : 'rounded-xl border border-slate-700 bg-slate-900/70 p-2.5 text-left text-xs opacity-80 hover:opacity-100';
+        });
+
+        const prof = PROFILES[state.profile];
+        document.getElementById('kpi-kcal').textContent = prof.kcal;
+        document.getElementById('kpi-macros').textContent = prof.macros;
+        document.getElementById('active-profile-badge').textContent = prof.label;
+
+        const warnText = document.getElementById('load-warning-text');
+        if (count === 0) warnText.innerHTML = '<strong>Zero-Match Week:</strong> Active Recovery is spaced out so you avoid a 3-day Total Rest streak.';
+        else if (count >= 4) warnText.innerHTML = `<strong>High-Density Week (${count} matches):</strong> V-Shape jumps are dropped and Dense + Top-Up unlocks extra shift carbs.`;
+        else if (count >= 2) warnText.innerHTML = `<strong>Multi-Match Week (${count} matches):</strong> Jump volume is capped and post-match days shift to recovery/high-output fuel.`;
+        else warnText.innerHTML = '<strong>Baseline Cut:</strong> Recovery days (~1,382 kcal) can feel tight on night shift—add a small rice or lean protein top-up if energy drops.';
+
+        const mealList = document.getElementById('meal-list');
+        mealList.innerHTML = '';
+        let done = 0;
+        prof.meals.forEach((m) => {
+          const checked = Boolean(state.checkedMeals[m.id]);
+          if (checked) done += 1;
+          const lbl = document.createElement('label');
+          lbl.className = `flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 transition ${checked ? 'border-emerald-500/40 bg-emerald-950/25' : 'border-slate-800 bg-cardbg hover:border-slate-700'}`;
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked;
+          cb.className = 'meal-checkbox mt-1 h-5 w-5 shrink-0 rounded-md border-slate-600 bg-slate-900';
+          cb.onchange = () => { state.checkedMeals[m.id] = cb.checked; saveState(); renderAll(); };
+          const body = document.createElement('div');
+          body.className = 'min-w-0 flex-1';
+          body.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-sm font-bold ${checked ? 'text-emerald-300 line-through' : 'text-white'}">${m.title}</span><span class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-sky-300">${m.time}</span></div><p class="mt-1.5 text-sm font-medium text-slate-200">${m.portion}</p><p class="mt-0.5 text-xs text-slate-400">${m.note}</p>`;
+          lbl.append(cb, body);
+          mealList.appendChild(lbl);
+        });
+        document.getElementById('kpi-progress').textContent = `${done} / 4`;
+        document.getElementById('progress-bar').style.width = `${(done / 4) * 100}%`;
+
+        const tList = document.getElementById('training-list');
+        tList.innerHTML = '';
+        const today = getTodayIndexMon0();
+        schedule.forEach((item) => {
+          const sel = item.idx === state.selectedDay;
+          const row = document.createElement('div');
+          row.className = `flex w-full flex-col gap-3 rounded-2xl border p-4 transition sm:flex-row sm:items-center sm:justify-between ${sel ? 'border-sky-400 bg-sky-950/35 ring-1 ring-sky-400/50' : 'border-slate-800 bg-cardbg hover:border-slate-700'}`;
+
+          const left = document.createElement('button');
+          left.type = 'button';
+          left.className = 'min-w-0 flex-1 text-left';
+          left.onclick = () => { state.selectedDay = item.idx; state.profile = item.profile; saveState(); renderAll(); };
+          const todayBadge = item.idx === today ? '<span class="rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-extrabold uppercase text-slate-950">Today</span>' : '';
+          left.innerHTML = `<div class="flex flex-wrap items-center gap-2">${todayBadge}<span class="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-bold text-slate-300">${item.day}</span><span class="rounded-full border px-2.5 py-0.5 text-xs font-bold ${toneClasses(item.tone)}">${item.name}</span></div><p class="mt-1.5 text-xs text-slate-300 sm:text-sm">${item.cue}</p>`;
+
+          const right = document.createElement('div');
+          right.className = 'flex shrink-0 items-center justify-between gap-3 sm:justify-end';
+          const detailBtn = document.createElement('button');
+          detailBtn.type = 'button';
+          detailBtn.textContent = 'Details';
+          detailBtn.className = 'rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-sky-200 hover:border-sky-400';
+          detailBtn.onclick = () => openModal(item, schedule);
+
+          const meta = document.createElement('div');
+          meta.className = 'text-right';
+          meta.innerHTML = `<div class="text-xs font-semibold text-slate-200">${item.slot}</div><div class="text-[11px] text-slate-400">${PROFILES[item.profile].label}</div>`;
+
+          right.append(meta, detailBtn);
+          row.append(left, right);
+          tList.appendChild(row);
+        });
+      }
+
+      ['match', 'high', 'recovery', 'dense'].forEach((key) => {
+        document.getElementById(`profile-${key}`).onclick = () => { state.profile = key; saveState(); renderAll(); };
+      });
+      document.getElementById('reset-checks-btn').onclick = () => { state.checkedMeals = { m1: false, m2: false, m3: false, m4: false }; saveState(); renderAll(); };
+      document.getElementById('reset-week-btn').onclick = () => {
+        state.selectedDay = getTodayIndexMon0();
+        state.profile = buildSchedule(state.gameDays)[state.selectedDay].profile;
+        saveState();
+        renderAll();
+      };
+      document.getElementById('modal-close-btn').onclick = closeModal;
+      document.getElementById('day-modal').onclick = (e) => { if (e.target.id === 'day-modal') closeModal(); };
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+      document.getElementById('modal-apply-btn').onclick = () => {
+        if (!modalItem) return;
+        state.selectedDay = modalItem.idx;
+        state.profile = modalItem.profile;
+        saveState();
+        renderAll();
+        closeModal();
+      };
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
