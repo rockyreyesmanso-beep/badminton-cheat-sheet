@@ -89,6 +89,15 @@
         <div id="off-day-chips" class="grid grid-cols-7 gap-1.5"></div>
       </div>
 
+      <!-- Travel / Arrival Reset Toggle -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Travel / Arrival Reset Mode</div>
+          <div class="text-[11px] text-slate-400">7:00 AM commute-home arrival: Sleep &rarr; Meal 1 &rarr; easy walk/mobility (no jumps).</div>
+        </div>
+        <button id="travel-reset-btn" type="button" class="rounded-xl border px-3.5 py-2 text-xs font-bold transition">Off</button>
+      </div>
+
       <!-- Meal Profiles -->
       <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button id="profile-match" type="button" class="rounded-xl border p-2.5 text-left text-xs transition">
@@ -326,6 +335,14 @@
           context: 'Full CNS & glycogen reset.',
           blocks: [{ phase: 'Focus', detail: 'Protect sleep window after shift; sip 2–2.5 L water/day.' }],
         },
+        'Arrival Reset (Sleep First)': {
+          duration: '0 min jumps (7:00 AM arrival)',
+          context: 'Post-commute recovery: prioritize 7.5–8.5h daytime sleep before any training.',
+          blocks: [
+            { phase: '7:00 AM — Decompress', detail: 'Hydrate, close blinds/AC, skip post-shift workouts.' },
+            { phase: 'After Waking — Easy Flush', detail: 'Optional 10–15 min walk or gentle ankle mobility; save V-Shape jumps for later.' },
+          ],
+        },
       };
 
       const PROFILES = {
@@ -394,6 +411,7 @@
           weekStart: monday,
           gameDays: [0, 4],
           offDays: [5, 6],
+          travelReset: false,
           selectedDay: today,
           profile: 'match',
           mealStart: '17:30',
@@ -411,6 +429,7 @@
             weekStart: monday,
             gameDays: Array.isArray(p.gameDays) ? p.gameDays.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6) : [0, 4],
             offDays: Array.isArray(p.offDays) ? p.offDays.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6) : [5, 6],
+            travelReset: Boolean(p.travelReset),
             selectedDay: newWeek ? 0 : (Number.isInteger(p.selectedDay) ? p.selectedDay : today),
             profile: PROFILES[p.profile] ? p.profile : 'match',
             mealStart: typeof p.mealStart === 'string' ? p.mealStart : '17:30',
@@ -462,13 +481,13 @@
 
         if (count === 0) {
           const zero = [
-            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: '3×8–10 rows/press/rev lunges + plank.', tone: 'emerald' },
-            { name: 'Active Recovery', profile: 'recovery', slot: '~25 min', cue: 'Walk + Achilles heel drops; no jumps.', tone: 'sky' },
-            { name: 'Stamina V-Shape', profile: 'high', slot: '6:00–6:45 AM', cue: '6×10–12 corner jumps, strict 90s rest.', tone: 'amber' },
+            { name: 'Armor & Upper Body', profile: 'high', slot: '3:30–5:00 PM', cue: '3×8–10 rows/press/rev lunges + plank (pre-Meal 1).', tone: 'emerald' },
+            { name: 'Active Recovery', profile: 'recovery', slot: 'Post-Wake', cue: 'Walk + Achilles heel drops; no jumps.', tone: 'sky' },
+            { name: 'Stamina V-Shape', profile: 'high', slot: '3:30–5:00 PM', cue: '6×10–12 corner jumps, strict 90s rest (pre-Meal 1).', tone: 'amber' },
             { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
-            { name: 'Speed V-Shape', profile: 'high', slot: '6:30–8:00 PM', cue: '8×10 jumps (5 FH / 5 RTH), 90s rest.', tone: 'amber' },
-            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Sleep & hydration reset.', tone: 'slate' },
-            { name: 'Active Recovery', profile: 'recovery', slot: '~20 min', cue: 'Pre-Monday mobility flush.', tone: 'sky' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Fresh legs buffer before weekend.', tone: 'slate' },
+            { name: 'Speed V-Shape (Capped)', profile: 'dense', slot: 'Off-Day AM/PM', cue: '6×10 jumps (5 FH / 5 RTH), 90s rest; keep Dense top-up handy.', tone: 'amber' },
+            { name: 'Active Recovery', profile: 'recovery', slot: 'Off-Day', cue: 'Pre-Monday mobility flush.', tone: 'sky' },
           ];
           zero.forEach((item, idx) => Object.assign(plan[idx], item));
           return plan;
@@ -476,20 +495,20 @@
 
         const queues = {
           1: [
-            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: '3×8–10 rows/press/rev lunges + plank.', tone: 'emerald' },
-            { name: 'Stamina V-Shape', profile: 'high', slot: '6:00–6:45 AM', cue: '6×10–12 corner jumps, strict 90s rest.', tone: 'amber' },
-            { name: 'Speed V-Shape', profile: 'high', slot: '6:30–8:00 PM', cue: '8×10 jumps (5 FH / 5 RTH), 90s rest.', tone: 'amber' },
+            { name: 'Armor & Upper Body', profile: 'high', slot: '3:30–5:00 PM', cue: '3×8–10 rows/press/rev lunges + plank (pre-Meal 1).', tone: 'emerald' },
+            { name: 'Speed V-Shape (Capped)', profile: 'dense', slot: 'Off-Day / 3:30 PM', cue: '6×10 jumps, 90s rest; keep jumps to 1–2x/wk.', tone: 'amber' },
             { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
             { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Glycogen reload.', tone: 'slate' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Match freshness buffer.', tone: 'slate' },
           ],
           2: [
-            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: 'Controlled leg volume ahead of 2nd match.', tone: 'emerald' },
-            { name: 'Speed V-Shape (Capped)', profile: 'high', slot: '6:30–8:00 PM', cue: '6×10 jumps (5 FH / 5 RTH), 90s rest.', tone: 'amber' },
+            { name: 'Armor & Upper Body', profile: 'high', slot: '3:30–5:00 PM', cue: 'Controlled leg volume ahead of 2nd match.', tone: 'emerald' },
             { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
             { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Full reset.', tone: 'slate' },
+            { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Tendon recovery.', tone: 'slate' },
           ],
           3: [
-            { name: 'Armor & Upper Body', profile: 'high', slot: '6:00–6:45 AM', cue: 'Upper/core focus; skip plyos.', tone: 'emerald' },
+            { name: 'Armor (Light)', profile: 'high', slot: '3:30–5:00 PM', cue: 'Upper/core focus; skip plyos.', tone: 'emerald' },
             { name: 'Light Shadow', profile: 'recovery', slot: '~20 min', cue: '3m warm-up, 14m glides (no jumps), 3m stretch.', tone: 'sky' },
             { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Tendon recovery.', tone: 'slate' },
           ],
@@ -516,6 +535,16 @@
           if (next) Object.assign(plan[idx], next);
           else Object.assign(plan[idx], { name: 'Total Rest', profile: 'recovery', slot: '0 min', cue: 'Match freshness buffer.', tone: 'slate' });
         });
+        if (state.travelReset) {
+          const target = plan.find((d) => !d.isMatch) || plan[0];
+          Object.assign(target, {
+            name: 'Arrival Reset (Sleep First)',
+            profile: 'recovery',
+            slot: '7:00 AM Arrival',
+            cue: 'Sleep first after commute; optional easy walk/mobility later (no jumps).',
+            tone: 'sky',
+          });
+        }
         return plan;
       }
 
@@ -635,6 +664,12 @@
           offChips.appendChild(b);
         });
 
+        const travelBtn = document.getElementById('travel-reset-btn');
+        travelBtn.textContent = state.travelReset ? 'Active (Sleep First)' : 'Off';
+        travelBtn.className = state.travelReset
+          ? 'rounded-xl border border-emerald-400 bg-emerald-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 transition'
+          : 'rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:border-slate-500 transition';
+
         ['match', 'high', 'recovery', 'dense'].forEach((key) => {
           const el = document.getElementById(`profile-${key}`);
           el.className = state.profile === key ? 'rounded-xl border-2 border-sky-400 bg-sky-500/15 p-2.5 text-left text-xs' : 'rounded-xl border border-slate-700 bg-slate-900/70 p-2.5 text-left text-xs opacity-80 hover:opacity-100';
@@ -723,6 +758,13 @@
       ['match', 'high', 'recovery', 'dense'].forEach((key) => {
         document.getElementById(`profile-${key}`).onclick = () => { state.profile = key; saveState(); renderAll(); };
       });
+      document.getElementById('travel-reset-btn').onclick = () => {
+        state.travelReset = !state.travelReset;
+        const nextSched = buildSchedule(state.gameDays);
+        state.profile = nextSched[state.selectedDay].profile;
+        saveState();
+        renderAll();
+      };
       document.getElementById('reset-checks-btn').onclick = () => { state.checkedMeals = { m1: false, m2: false, m3: false, m4: false }; saveState(); renderAll(); };
       document.getElementById('reset-week-btn').onclick = () => {
         state.selectedDay = getTodayIndexMon0();
